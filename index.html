@@ -1,142 +1,15 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1a302e">
-<link rel="icon" href="data:,">
-<title>IIT Indore · Simrol 3D · V3</title>
-<link rel="stylesheet" href="style.css">
-<link rel="preload" href="media/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="media/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
-</head>
-<body>
-<canvas id="view" tabindex="0" aria-label="3D campus. Drag to look around. Use W A S D to move."></canvas>
-<div id="shade"></div>
-<audio id="soundtrack" preload="none" loop src="media/campus.m4a"></audio>
-<div id="musicStatus" hidden role="status"></div>
-<header>
- <button id="home" title="Return to the lake" aria-label="IIT Indore, return to the lake">
- <svg viewBox="0 0 54 54" class="mark" aria-hidden="true"><circle cx="27" cy="27" r="25"/><path d="M10 33V22l8-4v13m26 2V22l-8-4v13M18 31V16q9-5 18 0v15M22 29V18m5 11V17m5 12V18M9 35q9-3 18 0t18 0M14 40q6-2 13 0t13 0"/></svg>
- <span>IIT Indore<small>SIMROL CAMPUS</small></span></button>
- <div class="actions">
- <button id="music" class="circle" aria-pressed="false" aria-label="Background music" aria-keyshortcuts="B" title="Play background music (B)"><i data-i="musicOff"></i></button>
- <button id="lighting" class="capsule" aria-expanded="false" title="Lighting"><i data-i="sun"></i><span>Golden hour</span><i data-i="down"></i></button>
- <button id="graphics" class="circle" aria-controls="qualities" aria-expanded="false" title="Graphics and volume" aria-label="Graphics and volume"><i data-i="tune"></i></button>
- <button id="guide" class="circle" title="Controls and sources" aria-label="Controls and sources"><i data-i="help"></i></button>
- <button id="screen" class="circle" title="Full screen" aria-label="Full screen"><i data-i="expand"></i></button>
- </div>
-</header>
-<div id="lights" hidden class="panel"></div>
-<div id="qualities" hidden class="panel">
- <div class="qualityTitle">Graphics quality</div>
- <div id="levels"></div>
- <small id="renderer"></small>
- <label for="volume">Music volume <span id="volumeValue">35%</span></label>
- <input id="volume" type="range" min="0" max="100" value="35">
-</div>
-<div id="caption">
- <div class="eyebrow"><i data-i="pin"></i><span id="region"></span></div>
- <h1 id="name" aria-live="polite"></h1>
- <div id="steps">
- <button id="lounge" class="capsule" hidden>Common room</button>
-  <button class="circle" aria-label="Previous location" title="Previous location" id="prev"><i data-i="prev"></i></button>
-  <button class="circle" aria-label="Next location" title="Next location" id="next"><i data-i="next"></i></button>
-  <button id="tour"><i data-i="play"></i><span>Start tour</span></button>
- </div>
-</div>
-<nav aria-label="Explore campus">
- <button id="fly" aria-pressed="true" title="Free flight"><i data-i="fly"></i>Fly</button>
- <button id="walk" aria-pressed="false" title="Walk at eye level"><i data-i="walk"></i>Walk</button>
- <div></div>
- <button id="map" title="Campus map (M)"><i data-i="map"></i>Map</button>
-</nav>
-<button id="mini" aria-label="Expand campus map" title="Campus map"><canvas id="compass" width="400" height="400"></canvas><b>N</b></button>
-<a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
-<div id="touch"><div id="stick"><b></b></div><div id="lift"><button id="up" class="circle" aria-label="Ascend"><i data-i="plus"></i></button><button id="lower" class="circle" aria-label="Descend"><i data-i="minus"></i></button></div></div>
-<button id="restore" hidden class="circle" title="Show controls"><i data-i="eye"></i></button>
-<div id="activities" class="capsule" hidden>
- <select hidden id="vsbLevel" aria-label="VSB floor"></select>
- <select hidden id="vsbSpot" aria-label="VSB destination"><option value="" disabled selected>Go to…</option></select>
- <select hidden id="suiteLevel" aria-label="Hostel floor"></select>
- <select hidden id="suiteSpot" aria-label="Hostel destination"><option value="" disabled selected>Go to…</option></select>
- <button hidden id="sportPrev" aria-label="Previous sports facility"><i data-i="prev"></i></button>
- <select hidden id="facility" aria-label="Sports facility"><option value="-1" disabled>Explore sports</option></select>
- <button hidden id="sportNext" aria-label="Next sports facility"><i data-i="next"></i></button>
- <button hidden data-dining="0" title="Ground floor and lifts">Lobby</button>
- <button hidden data-dining="1" title="First floor dining">1st</button>
- <button hidden data-dining="2" title="Second floor dining">2nd</button>
- <button hidden data-dining="3" title="Amul entrance and HDFC bank">Amul</button>
- <button hidden data-dining="4" title="Open landing above Amul">Terrace</button>
- <button id="court" hidden><i data-i="court"></i><span>Badminton court</span></button>
- <button id="canopy" hidden><i data-i="map"></i><span>Covered walk</span></button>
- <button id="ride" hidden title="Ride a cycle (C)"><i data-i="cycle"></i>Ride cycle</button>
- <button id="ping" hidden><i data-i="bat"></i>Table tennis</button>
- <button id="run" hidden><i data-i="walk"></i>Treadmill</button>
-</div>
-<div id="cycling" hidden>
- <div class="capsule" id="trip">
-  <i data-i="cycle"></i><output id="odo"></output>
-  <button id="park">Dismount</button>
- </div>
- <div id="bars" aria-hidden="true">
- <svg viewBox="0 0 600 135">
-  <defs><linearGradient id="steel" x2="0%" y2="100%"><stop stop-color="#20272a"/><stop offset=".33" stop-color="#9da5ab"/><stop offset=".5" stop-color="#4e5b61"/><stop offset="1" stop-color="#141719"/></linearGradient></defs>
-  <path stroke="#192327" stroke-width="4" d="M145 45 Q172 109 320 125M455 45 Q428 109 280 125"/>
-  <path stroke="url(#steel)" stroke-width="22" d="M20 45L169 45C220 45 204 78 256 78H344C396 78 380 45 431 45H580"/>
-  <path stroke="#151b21" stroke-width="30" d="M20 45H123M477 45H580M300 78V142"/>
-  <path stroke="#3c4145" stroke-width="28" stroke-dasharray="3 4" d="M25 45H113M487 45H575"/>
-  <path stroke="#cc9634" stroke-width="7" d="M132 33V56M468 33V56"/>
-  <path stroke="#28373a" stroke-width="9" d="M143 41V22L63 12M457 41V22L537 12"/>
-  <rect x="272" y="55" rx="8" width="56" height="46" fill="#202931" stroke="#5d696f" stroke-width="3"/>
-  <circle cx="300" cy="78" r="10" fill="#aca093" stroke="#131c22" stroke-width="5"/>
- </svg>
- </div>
- <p class="hint">W pedal · A / D steer · S brake</p>
-</div>
-<dialog id="training" aria-label="Common room activities">
- <canvas id="playfield" aria-label="Move your bat with the pointer or arrow keys"></canvas>
- <div id="scorebar" class="capsule"><strong id="sport"></strong><output id="score"></output><button id="leave">Exit</button></div>
- <div id="session">
-  <p id="cue"></p>
-  <div><button class="circle" id="slower" aria-label="Reduce speed"><i data-i="minus"></i></button>
-   <button class="capsule" id="begin" autofocus>Serve</button>
-   <button class="circle" id="faster" aria-label="Increase speed"><i data-i="plus"></i></button>
-  </div>
- </div>
-</dialog>
-<dialog id="atlas">
- <div class="atlasgrid">
- <section class="sidebar"><h2>Campus map</h2><label class="search"><i data-i="search"></i><input inputmode="search" id="filter" type="search" autocomplete="off" placeholder="Find a location" aria-label="Find a location"></label>
- <div class="layers" aria-label="Map categories" role="group">
-  <button data-layer="all" aria-pressed="true">All</button>
-  <button data-layer="food" aria-pressed="false">Food</button>
-  <button data-layer="halls" aria-pressed="false">Hostels</button>
- </div>
- <div id="list"></div></section>
- <section class="chart"><canvas id="bigmap" aria-label="Map with selectable destinations"></canvas>
- <div class="tools"><button id="plus" class="circle" aria-label="Zoom map in"><i data-i="plus"></i></button><button id="minus" class="circle" aria-label="Zoom map out"><i data-i="minus"></i></button><button id="centre" class="circle" aria-label="Centre map on current location"><i data-i="centre"></i></button></div>
- <a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
- </section></div>
- <button class="close circle" autofocus aria-label="Close map"><i data-i="close"></i></button>
-</dialog>
-<dialog id="help">
- <button class="close circle" aria-label="Close guide"><i data-i="close"></i></button>
- <div class="helpbody"><h2>Exploring Simrol</h2>
- <p>Choose a hostel and select Walk to approach its entrance, or choose Common room to step inside. Choose Food on the map to visit the stalls. Area view shows the surrounding roads and parking. Drag to look around. Scroll or pinch to change your field of view. On touchscreens, use the joystick to move. Music starts when you explore. Press B or use the music button to pause or resume. The sliders button changes graphics quality and music volume. Choose Low or Medium for faster movement. High and Ultra increase detail.</p>
- <p>Choose Badminton court at an enclosed hostel, then Walk to stand by the net. Enter a common room to play table tennis or run on the treadmill. Outside, choose Ride cycle and use W to pedal, A and D to steer, and S to brake. On a phone, push the joystick up to pedal and sideways to turn.</p>
- <div class="rows">
- <div><span>Ride or dismount</span><b>C</b></div>
- <div><span>Move</span><b>W A S D</b></div><div><span>Look around</span><b>Arrow keys</b></div>
- <div><span>Ascend / descend in flight</span><b>E / Q</b></div><div><span>Move faster</span><b>Shift</b></div>
- <div><span>Background music</span><b>B</b></div>
- <div><span>Campus map</span><b>M</b></div><div><span>Show or hide controls</span><b>H</b></div>
- <div><span>Return to lake</span><b>Home</b></div></div>
- <h3>About the reconstruction</h3>
- <p>Interactive study of IIT Indore, December 2026. Roads and site positions follow community mapping. Hostel pins follow the supplied aerial annotations. The southern Bose label is retained from the earlier map. The canteens, parking and hostel entrances follow annotated views. The three smaller food stalls are illustrative. Room layouts, heights, façades and paths are estimates. Terrain is smoothed and levelled in the built core. The model omits unverified expansion projects and some structures.</p>
- <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> under ODbL. Contains modified Copernicus DEM data. Sky and ground textures from Poly Haven.</p>
- <div class="downloads"><a href="references.html" target="_blank" rel="noopener">Reference inventory</a><a href="Simrol-3D.zip" download>Download source</a></div></div>
-</dialog>
-<div id="loading"><svg viewBox="0 0 54 54" class="mark"><circle cx="27" cy="27" r="25"/><path d="M10 33V22l8-4v13m26 2V22l-8-4v13M18 31V16q9-5 18 0v15M22 29V18m5 11V17m5 12V18M9 35q9-3 18 0t18 0M14 40q6-2 13 0t13 0"/></svg>
-<span>IIT Indore</span><small id="loadText">Preparing the 3D campus</small><div></div></div>
-<script type="module" src="app.js"></script>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IIT Indore · Campus explorer</title>
+</head><body>
+<a href="https://asp123-cyber.github.io/IIT-Indore/?place=27">Open the current campus and APJ Hostel</a>
+<script>
+const target = new URL('https://asp123-cyber.github.io/IIT-Indore/')
+target.search = location.search
+if (!target.searchParams.has('place')) target.searchParams.set('place','27')
+target.hash = location.hash
+document.querySelector('a').href = target.href
+location.replace(target.href)
+</script>
 </body></html>
